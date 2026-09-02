@@ -9,7 +9,7 @@ fake_limiter.limit = lambda *args, **kwargs: lambda func: func
 import slowapi
 slowapi.Limiter = lambda *args, **kwargs: fake_limiter
 
-# 3. Теперь импортируем наше приложение. Оно получит фейковый лимитер.
+# 3. Теперь импортируем наше приложение. Оно получит фейковый лимитер .
 import pytest
 from httpx2 import AsyncClient, ASGITransport
 from main import app
