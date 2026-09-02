@@ -1,14 +1,15 @@
-import httpx2
-from fastapi import HTTPException, Depends
-from .config import settings
 import datetime
+import secrets
+
+import httpx2
+import jwt
+from fastapi import Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from passlib.context import CryptContext
 from slowapi import Limiter
 from slowapi.util import get_remote_address
-from slowapi.errors import RateLimitExceeded
-import jwt
-from passlib.context import CryptContext
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-import secrets
+
+from .config import settings
 
 # oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
 oauth2_scheme = HTTPBearer()
@@ -45,7 +46,7 @@ limiter = Limiter(key_func=get_remote_address)
 async def get_all_currencies():
     if (_rates_cache["data"] is not None and 
         _rates_cache["timestamp"] is not None and
-        datetime.datetime.now() - _rates_cache["timestamp"] < _rates_cache["cache_duration"]):
+        datetime.datetime.now(datetime.UTC) - _rates_cache["timestamp"] < _rates_cache["cache_duration"]):
         return _rates_cache["data"]
      
     async with httpx2.AsyncClient(timeout=30.0) as client:
@@ -64,16 +65,16 @@ async def get_all_currencies():
         }
             # Сохраняем в кэш
             _rates_cache["data"] = data
-            _rates_cache["timestamp"] = datetime.datetime.now()
+            _rates_cache["timestamp"] = datetime.datetime.now(datetime.UTC)
             return data
         except httpx2.HTTPError as e:
-            raise HTTPException(status_code=502, detail=f"Ошибка при обращении к ЦБ РФ: {str(e)}")
-        except Exception as e:
-            raise HTTPException(status_code=500, detail=f"Неожиданная ошибка: {str(e)}")
+            raise HTTPException(status_code=502, detail=f"Ошибка при обращении к ЦБ РФ: {e!s}")
+        except Exception as e: # noqa: BLE001
+            raise HTTPException(status_code=500, detail=f"Неожиданная ошибка: {e!s}")
 
 def create_jwt_token(data: dict):
     to_encode = data.copy()
-    expire = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+    expire = datetime.datetime.now(datetime.UTC) + datetime.timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     to_encode.update({"exp": expire})
     return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 

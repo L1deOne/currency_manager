@@ -1,9 +1,8 @@
-from fastapi import APIRouter, Depends
-from app.schemas import *
-import requests 
-import xml.etree.ElementTree as ET
-import httpx2
 from decimal import Decimal
+
+from fastapi import APIRouter, Depends
+
+from app.schemas import *
 from app.security import *
 
 currenciesroute = APIRouter(dependencies=[Depends(get_user_from_token)])

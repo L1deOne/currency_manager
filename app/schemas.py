@@ -1,7 +1,8 @@
-from pydantic import BaseModel, Field
-from typing import Optional, Dict
 from datetime import datetime
 from decimal import Decimal
+
+from pydantic import BaseModel, Field
+
 
 class Message(BaseModel):
     message: str 

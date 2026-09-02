@@ -1,5 +1,6 @@
-from unittest.mock import MagicMock
 import datetime
+from unittest.mock import MagicMock
+
 # 1. Создаем фейковый экземпляр лимитера, который ничего не делает
 fake_limiter = MagicMock()
 # Его метод .limit просто возвращает оригинальную функцию без оберток
@@ -7,13 +8,15 @@ fake_limiter.limit = lambda *args, **kwargs: lambda func: func
 
 # 2. Подменяем класс Limiter в библиотеке slowapi ДО импорта нашего main
 import slowapi
+
 slowapi.Limiter = lambda *args, **kwargs: fake_limiter
 
 # 3. Теперь импортируем наше приложение. Оно получит фейковый лимитер .
 import pytest
-from httpx2 import AsyncClient, ASGITransport
+from httpx2 import ASGITransport, AsyncClient
+
+from app.security import USERS_DATA, get_all_currencies
 from main import app
-from app.security import USERS_DATA, get_all_currencies 
 
 # ==========================================
 # FIXTURES

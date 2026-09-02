@@ -1,12 +1,11 @@
-from fastapi import FastAPI, HTTPException, Depends, Request
-from app.schemas import *
-import requests 
-import xml.etree.ElementTree as ET
-import httpx2
-from decimal import Decimal
-from app.security import *
-from app.routers.currencies import currenciesroute
+
+from fastapi import FastAPI, HTTPException, Request
 from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+
+from app.routers.currencies import currenciesroute
+from app.schemas import *
+from app.security import *
 
 app = FastAPI(title='API currency')
 

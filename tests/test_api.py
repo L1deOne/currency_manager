@@ -1,6 +1,6 @@
-import pytest
 from decimal import Decimal
 
+import pytest
 
 # ==========================================
 # ТЕСТЫ
@@ -94,7 +94,7 @@ async def test_convert_currency_success(client, auth_headers, mock_currencies):
     assert data["amount"] == 100
     
     # Проверка математики: (90.5 / 1) / (98.2 / 1) * 100 = 92.1588...
-    expected_result = (Decimal("90.50") / Decimal("98.20")) * Decimal("100")
+    expected_result = (Decimal("90.50") / Decimal("98.20")) * Decimal(100)
     assert float(data["result"]) == pytest.approx(float(expected_result), rel=1e-4)
 
 @pytest.mark.asyncio
