@@ -49,7 +49,7 @@ jobs:
         run: |
           # uv run pytest - запускает pytest в контексте venv из pyproject.toml
           # --cov=main укажите имя вашего пакета (папки с исходниками)
-          uv run pytest tests/ -v --cov=main --cov-report=term-missing --cov-report=xml
+          uv run pytest tests/ -v --cov=app --cov-report=term-missing --cov-report=xml
 
       - name: Upload coverage reports
         uses: actions/upload-artifact@v3
